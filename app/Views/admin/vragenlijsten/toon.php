@@ -15,7 +15,7 @@ foreach ($v['controle']['keuzes'] as $k) {
 <?= $this->section('titel') ?><?= esc($v['titel']) ?><?= $this->endSection() ?>
 <?= $this->section('inhoud') ?>
 <div class="kruimel">
-    <a href="<?= site_url('admin') ?>">Projecten</a> › <a href="<?= site_url('admin/projecten/' . $project['id']) ?>"><?= esc($project['naam']) ?></a>
+    <a href="<?= site_url('admin') ?>">Projecten</a> › <a href="<?= site_url('admin/projecten/' . $project['uuid']) ?>"><?= esc($project['naam']) ?></a>
 </div>
 <div class="kop">
     <div>
@@ -24,9 +24,9 @@ foreach ($v['controle']['keuzes'] as $k) {
         <?php if ($opSlot): ?> · <span class="label">Op slot</span><?php endif ?></span>
     </div>
     <div class="knoppen">
-        <a class="knop licht" href="<?= site_url('admin/vragenlijsten/' . $rij['id'] . '/voorbeeld') ?>" target="_blank">Voorbeeld bekijken</a>
-        <?php if (! $opSlot): ?><a class="knop licht" href="<?= site_url('admin/vragenlijsten/' . $rij['id'] . '/bewerken') ?>">Bewerken</a><?php endif ?>
-        <form method="post" action="<?= site_url('admin/vragenlijsten/' . $rij['id'] . '/verwijderen') ?>" class="inline"
+        <a class="knop licht" href="<?= site_url('admin/vragenlijsten/' . $rij['uuid'] . '/voorbeeld') ?>" target="_blank">Voorbeeld bekijken</a>
+        <?php if (! $opSlot): ?><a class="knop licht" href="<?= site_url('admin/vragenlijsten/' . $rij['uuid'] . '/bewerken') ?>">Bewerken</a><?php endif ?>
+        <form method="post" action="<?= site_url('admin/vragenlijsten/' . $rij['uuid'] . '/verwijderen') ?>" class="inline"
               data-bevestig="<?= esc('Vragenlijst "' . $v['titel'] . '" verwijderen, met ' . count($uitnodigingen) . ' uitnodiging(en) en alle antwoorden? Dit kan niet ongedaan worden gemaakt.', 'attr') ?>">
             <?= csrf_field() ?><button class="gevaar">Verwijderen</button>
         </form>
@@ -37,7 +37,7 @@ foreach ($v['controle']['keuzes'] as $k) {
 
 <div class="kaart" id="uitnodigingen">
     <h2>Uitnodigingen</h2>
-    <form method="post" action="<?= site_url('admin/vragenlijsten/' . $rij['id'] . '/uitnodigingen') ?>" style="margin-bottom:1.25rem">
+    <form method="post" action="<?= site_url('admin/vragenlijsten/' . $rij['uuid'] . '/uitnodigingen') ?>" style="margin-bottom:1.25rem">
         <?= csrf_field() ?>
         <label for="namen">Namen <span class="zacht" style="font-weight:400">(één per regel; iedereen krijgt een eigen link)</span></label>
         <div style="display:flex;gap:.5rem;align-items:flex-start;flex-wrap:wrap">
@@ -56,7 +56,7 @@ foreach ($v['controle']['keuzes'] as $k) {
                 <td>
                     <details>
                         <summary><b><?= esc($u['naam']) ?></b></summary>
-                        <form method="post" action="<?= site_url('admin/uitnodigingen/' . $u['id'] . '/hernoemen') ?>" style="display:flex;gap:.3rem;margin-top:.4rem">
+                        <form method="post" action="<?= site_url('admin/uitnodigingen/' . $u['uuid'] . '/hernoemen') ?>" style="display:flex;gap:.3rem;margin-top:.4rem">
                             <?= csrf_field() ?>
                             <input type="text" name="naam" value="<?= esc($u['naam']) ?>" maxlength="150" style="padding:.3rem .5rem;min-width:8rem">
                             <button class="klein licht">Opslaan</button>
@@ -76,14 +76,14 @@ foreach ($v['controle']['keuzes'] as $k) {
                 <td class="zacht verberg-mobiel"><?= $u['opgeslagen'] ? date('d-m H:i', strtotime($u['opgeslagen'])) : '—' ?></td>
                 <td>
                     <div class="knoppen" style="flex-wrap:nowrap">
-                        <?php if ($u['status'] !== 'open'): ?><a class="knop klein licht" href="<?= site_url('admin/uitnodigingen/' . $u['id']) ?>">Antwoorden</a><?php endif ?>
+                        <?php if ($u['status'] !== 'open'): ?><a class="knop klein licht" href="<?= site_url('admin/uitnodigingen/' . $u['uuid']) ?>">Antwoorden</a><?php endif ?>
                         <?php if ($u['status'] === 'ingestuurd'): ?>
-                            <form method="post" action="<?= site_url('admin/uitnodigingen/' . $u['id'] . '/heropenen') ?>" class="inline"
+                            <form method="post" action="<?= site_url('admin/uitnodigingen/' . $u['uuid'] . '/heropenen') ?>" class="inline"
                                   data-bevestig="<?= esc('Het formulier van ' . $u['naam'] . ' weer openzetten? De link werkt dan weer en de antwoorden kunnen worden aangepast.', 'attr') ?>">
                                 <?= csrf_field() ?><button class="klein licht">Heropenen</button>
                             </form>
                         <?php endif ?>
-                        <form method="post" action="<?= site_url('admin/uitnodigingen/' . $u['id'] . '/verwijderen') ?>" class="inline"
+                        <form method="post" action="<?= site_url('admin/uitnodigingen/' . $u['uuid'] . '/verwijderen') ?>" class="inline"
                               data-bevestig="<?= esc('Uitnodiging van ' . $u['naam'] . ' verwijderen, met de antwoorden? De link werkt daarna niet meer.', 'attr') ?>">
                             <?= csrf_field() ?><button class="klein gevaar" title="Verwijderen">✕</button>
                         </form>

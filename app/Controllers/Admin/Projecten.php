@@ -3,7 +3,9 @@
 namespace App\Controllers\Admin;
 
 use App\Libraries\Export;
+use App\Libraries\Vragenlijst;
 use App\Models\ProjectModel;
+use App\Models\VragenlijstModel;
 
 class Projecten extends AdminController
 {
@@ -23,25 +25,52 @@ class Projecten extends AdminController
 
     public function nieuw()
     {
-        return view('admin/projecten/form', ['project' => null]);
+        return view('admin/projecten/nieuw', ['fouten' => [], 'json' => '']);
     }
 
+    /**
+     * Nieuw project. Met vragenlijst-JSON: project + vragenlijst in één keer, naam en
+     * omschrijving uit de JSON. Zonder JSON: een leeg project met alleen een naam.
+     */
     public function opslaan()
     {
-        $data = $this->gegevens();
-        if ($data === null) {
-            return redirect()->back()->withInput()->with('melding', ['soort' => 'fout', 'tekst' => 'Geef het project een naam.']);
-        }
-        $id = model(ProjectModel::class)->insert($data);
+        [$v, $fouten, $json] = $this->leesVragenlijst();
 
-        return $this->terug("/admin/projecten/{$id}", 'Project aangemaakt. Voeg nu een vragenlijst toe.');
+        if ($json === '' && $fouten === []) {
+            $naam = trim((string) $this->request->getPost('naam'));
+            if ($naam === '') {
+                return view('admin/projecten/nieuw', ['fouten' => ['Upload of plak een vragenlijst, of geef een naam voor een leeg project.'], 'json' => '']);
+            }
+            $id = model(ProjectModel::class)->insert(['naam' => mb_substr($naam, 0, 150), 'omschrijving' => null]);
+
+            return $this->terug('/admin/projecten/' . model(ProjectModel::class)->find($id)['uuid'], 'Leeg project aangemaakt.');
+        }
+
+        if ($v === null) {
+            return view('admin/projecten/nieuw', ['fouten' => $fouten, 'json' => $json]);
+        }
+
+        $db = db_connect();
+        $db->transStart();
+        $projectId = model(ProjectModel::class)->insert(Vragenlijst::projectGegevens($v));
+        $lijstId   = model(VragenlijstModel::class)->insert([
+            'project_id' => $projectId,
+            'sleutel'    => $v['id'],
+            'titel'      => $v['titel'],
+            'inhoud'     => self::alsJson($v),
+        ]);
+        $db->transComplete();
+
+        $lijst = model(VragenlijstModel::class)->find($lijstId);
+
+        return $this->terug('/admin/vragenlijsten/' . $lijst['uuid'], 'Project aangemaakt met de vragenlijst. Bekijk het voorbeeld en maak daarna de uitnodigingen.');
     }
 
-    public function toon($id)
+    public function toon($uuid)
     {
-        $project = $this->vind(model(ProjectModel::class), $id);
+        $project = $this->vind(model(ProjectModel::class), $uuid);
         $lijsten = db_connect()->query(
-            'SELECT v.id, v.sleutel, v.titel, v.aangemaakt, COUNT(u.id) AS uitgenodigd,
+            'SELECT v.uuid, v.sleutel, v.titel, v.aangemaakt, COUNT(u.id) AS uitgenodigd,
                     COALESCE(SUM(u.status = "ingestuurd"), 0) AS ingestuurd,
                     COALESCE(SUM(u.status = "bezig"), 0) AS bezig
              FROM vragenlijsten v
@@ -53,48 +82,38 @@ class Projecten extends AdminController
         return view('admin/projecten/toon', ['project' => $project, 'lijsten' => $lijsten]);
     }
 
-    public function bewerken($id)
+    public function bewerken($uuid)
     {
-        return view('admin/projecten/form', ['project' => $this->vind(model(ProjectModel::class), $id)]);
+        return view('admin/projecten/form', ['project' => $this->vind(model(ProjectModel::class), $uuid)]);
     }
 
-    public function bijwerken($id)
+    public function bijwerken($uuid)
     {
-        $project = $this->vind(model(ProjectModel::class), $id);
-        $data    = $this->gegevens();
-        if ($data === null) {
+        $project = $this->vind(model(ProjectModel::class), $uuid);
+        $naam    = trim((string) $this->request->getPost('naam'));
+        if ($naam === '') {
             return redirect()->back()->withInput()->with('melding', ['soort' => 'fout', 'tekst' => 'Geef het project een naam.']);
         }
-        model(ProjectModel::class)->update($project['id'], $data);
+        $oms = trim((string) $this->request->getPost('omschrijving'));
+        model(ProjectModel::class)->update($project['id'], ['naam' => mb_substr($naam, 0, 150), 'omschrijving' => $oms === '' ? null : $oms]);
 
-        return $this->terug("/admin/projecten/{$project['id']}", 'Project bijgewerkt.');
+        return $this->terug("/admin/projecten/{$project['uuid']}", 'Project bijgewerkt.');
     }
 
-    public function verwijderen($id)
+    public function verwijderen($uuid)
     {
-        $project = $this->vind(model(ProjectModel::class), $id);
+        $project = $this->vind(model(ProjectModel::class), $uuid);
         model(ProjectModel::class)->delete($project['id']);
 
         return $this->terug('/admin', "Project \"{$project['naam']}\" is verwijderd, met alle vragenlijsten en antwoorden.");
     }
 
-    public function export($id)
+    public function export($uuid)
     {
-        $project = $this->vind(model(ProjectModel::class), $id);
-        $naam    = 'cader-project-' . $project['id'] . '-' . date('Ymd-Hi') . '.json';
+        $project = $this->vind(model(ProjectModel::class), $uuid);
+        $naam    = 'cader-' . url_title($project['naam'], '-', true) . '-' . date('Ymd-Hi') . '.json';
 
         return $this->response->download($naam, Export::json(Export::project((int) $project['id'])))
             ->setContentType('application/json');
-    }
-
-    private function gegevens(): ?array
-    {
-        $naam = trim((string) $this->request->getPost('naam'));
-        if ($naam === '') {
-            return null;
-        }
-        $oms = trim((string) $this->request->getPost('omschrijving'));
-
-        return ['naam' => mb_substr($naam, 0, 150), 'omschrijving' => $oms === '' ? null : $oms];
     }
 }

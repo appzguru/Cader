@@ -9,8 +9,8 @@ $controleTekst = array_column($v['controle']['keuzes'], 'tekst', 'id');
 <?= $this->section('inhoud') ?>
 <div class="kruimel">
     <a href="<?= site_url('admin') ?>">Projecten</a> ›
-    <a href="<?= site_url('admin/projecten/' . $project['id']) ?>"><?= esc($project['naam']) ?></a> ›
-    <a href="<?= site_url('admin/vragenlijsten/' . $rij['id']) ?>#uitnodigingen"><?= esc($v['titel']) ?></a>
+    <a href="<?= site_url('admin/projecten/' . $project['uuid']) ?>"><?= esc($project['naam']) ?></a> ›
+    <a href="<?= site_url('admin/vragenlijsten/' . $rij['uuid']) ?>#uitnodigingen"><?= esc($v['titel']) ?></a>
 </div>
 <div class="kop">
     <div>

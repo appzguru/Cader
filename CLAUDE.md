@@ -8,11 +8,13 @@ Taal: alles Nederlands, ook code-namen (projecten, vragenlijsten, uitnodigingen)
 
 ## De flow (v1)
 1. Admin (alleen Edwin) logt in op `/admin` — e-mail + hash in `.env` (`cader.adminEmail`, `cader.adminPasswordHash`).
-2. Project aanmaken → `vragenlijst.json` uploaden of plakken (wordt gevalideerd).
+2. **+ Nieuw project** → `vragenlijst.json` uploaden of plakken (wordt gevalideerd). Project én vragenlijst worden
+   in één keer aangemaakt; naam/omschrijving komen uit het `project`-blok (of `titel`/`zin`).
 3. Namen invullen → per naam een unieke link `/<24 tekens>`. Na de eerste uitnodiging staat de vragenlijst op slot.
 4. Respondent opent link (geen account), vult in; alles wordt automatisch bewaard. Insturen = formulier dicht.
    Admin kan heropenen.
-5. Antwoorden ophalen: `ssh cader "cd domains/minisaas.nl/public_html/cader && php spark cader:export <id> --no-header"`.
+5. Antwoorden ophalen met de vragenlijst-id uit de JSON (uniek in heel Cader):
+   `ssh cader "cd domains/minisaas.nl/public_html/cader && php spark cader:export <vragenlijst-id> --no-header"`.
 
 ## Het contract
 [docs/contract.md](docs/contract.md) — `scope-vragenlijst/1`, `scope-antwoorden/1`, `scope-export/1`.
@@ -23,7 +25,8 @@ Voorbeeld: [docs/voorbeeld-vragenlijst.json](docs/voorbeeld-vragenlijst.json). W
 - `app/Controllers/Admin/*` — admin (filter `admin`, zie `app/Filters/AdminAuth.php`)
 - `app/Controllers/Invullen.php` + `public/js/invullen.js` — respondentformulier (vanilla JS, geen build)
 - `app/Commands/*` — `cader:valideer`, `cader:export`, `cader:projecten`, `cader:wachtwoord`
-- Datamodel: `projecten → vragenlijsten → uitnodigingen` (FK's met CASCADE). Antwoorden staan als JSON in
+- Datamodel: `projecten → vragenlijsten → uitnodigingen` (FK's met CASCADE). Elke rij heeft een `uuid`; admin-URL's
+  gebruiken alleen die (`(:uuid)`-placeholder in Routes.php), het int-`id` is intern voor FK's. Antwoorden staan als JSON in
   `uitnodigingen.antwoorden`. Schemawijzigingen = nieuwe migratie in `app/Database/Migrations`.
 - CSRF staat globaal aan (sessie-gebaseerd, token regenereert niet); fetch stuurt `X-CSRF-TOKEN`.
 
@@ -31,7 +34,7 @@ Voorbeeld: [docs/voorbeeld-vragenlijst.json](docs/voorbeeld-vragenlijst.json). W
 ```bash
 php spark cader:valideer docs/voorbeeld-vragenlijst.json   # of: ... | php spark cader:valideer --stdin
 php spark cader:projecten
-php spark cader:export 1 --no-header > export.json
+php spark cader:export roosterapp-zorg-v1 --no-header > export.json   # of een project-uuid
 ```
 
 ## Lokaal draaien

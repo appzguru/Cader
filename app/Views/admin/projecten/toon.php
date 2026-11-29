@@ -5,12 +5,12 @@
 <div class="kop">
     <div>
         <h1><?= esc($project['naam']) ?></h1>
-        <span class="zacht">Project-id <b><?= $project['id'] ?></b> — noteer dit in <code>voortgang.md</code></span>
+        <span class="zacht">Aangemaakt op <?= date('d-m-Y', strtotime($project['aangemaakt'])) ?></span>
     </div>
     <div class="knoppen">
-        <a class="knop licht" href="<?= site_url('admin/projecten/' . $project['id'] . '/export') ?>">Download JSON</a>
-        <a class="knop licht" href="<?= site_url('admin/projecten/' . $project['id'] . '/bewerken') ?>">Bewerken</a>
-        <form method="post" action="<?= site_url('admin/projecten/' . $project['id'] . '/verwijderen') ?>" class="inline"
+        <a class="knop licht" href="<?= site_url('admin/projecten/' . $project['uuid'] . '/export') ?>">Download JSON</a>
+        <a class="knop licht" href="<?= site_url('admin/projecten/' . $project['uuid'] . '/bewerken') ?>">Bewerken</a>
+        <form method="post" action="<?= site_url('admin/projecten/' . $project['uuid'] . '/verwijderen') ?>" class="inline"
               data-bevestig="<?= esc('Project "' . $project['naam'] . '" verwijderen, met alle vragenlijsten, uitnodigingen en antwoorden? Dit kan niet ongedaan worden gemaakt.', 'attr') ?>">
             <?= csrf_field() ?><button class="gevaar">Verwijderen</button>
         </form>
@@ -21,17 +21,17 @@
 <div class="kaart">
     <div class="kop" style="margin-bottom:.75rem">
         <h2 style="margin:0">Vragenlijsten</h2>
-        <a class="knop" href="<?= site_url('admin/projecten/' . $project['id'] . '/vragenlijsten/nieuw') ?>">+ Vragenlijst toevoegen</a>
+        <a class="knop" href="<?= site_url('admin/projecten/' . $project['uuid'] . '/vragenlijsten/nieuw') ?>">+ Vragenlijst toevoegen</a>
     </div>
     <?php if ($lijsten === []): ?>
         <p class="zacht" style="margin:0">Nog geen vragenlijst. Laat de skill <code>vragenlijst.json</code> maken en voeg hem hier toe.</p>
     <?php else: ?>
         <div class="tabel-scroll"><table>
-            <thead><tr><th>Vragenlijst</th><th>Id</th><th class="getal">Uitgenodigd</th><th class="getal">Bezig</th><th class="getal">Ingestuurd</th></tr></thead>
+            <thead><tr><th>Vragenlijst</th><th>Id (voor de skill)</th><th class="getal">Uitgenodigd</th><th class="getal">Bezig</th><th class="getal">Ingestuurd</th></tr></thead>
             <tbody>
             <?php foreach ($lijsten as $l): ?>
                 <tr>
-                    <td><a href="<?= site_url('admin/vragenlijsten/' . $l['id']) ?>"><b><?= esc($l['titel']) ?></b></a></td>
+                    <td><a href="<?= site_url('admin/vragenlijsten/' . $l['uuid']) ?>"><b><?= esc($l['titel']) ?></b></a></td>
                     <td><code><?= esc($l['sleutel']) ?></code></td>
                     <td class="getal"><?= (int) $l['uitgenodigd'] ?></td>
                     <td class="getal"><?= (int) $l['bezig'] ?></td>

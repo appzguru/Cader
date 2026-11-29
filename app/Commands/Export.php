@@ -11,14 +11,14 @@ class Export extends BaseCommand
     protected $group       = 'Cader';
     protected $name        = 'cader:export';
     protected $description = 'Schrijft alle antwoorden van een project als JSON (scope-export/1) naar stdout.';
-    protected $usage       = 'cader:export <project-id>';
+    protected $usage       = 'cader:export <vragenlijst-id | project-uuid> --no-header';
 
     public function run(array $params)
     {
-        $id = (int) ($params[0] ?? 0);
-        $export = $id > 0 ? ExportLib::project($id) : null;
+        $sleutel = trim((string) ($params[0] ?? ''));
+        $export  = $sleutel !== '' ? ExportLib::zoek($sleutel) : null;
         if ($export === null) {
-            CLI::error('Project niet gevonden. Zie: php spark cader:projecten');
+            CLI::error('Geen vragenlijst of project gevonden met "' . $sleutel . '". Zie: php spark cader:projecten');
 
             return EXIT_ERROR;
         }

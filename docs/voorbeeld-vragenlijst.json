@@ -1,6 +1,10 @@
 {
   "schema": "scope-vragenlijst/1",
   "id": "roosterapp-zorg-v1",
+  "project": {
+    "naam": "Roosterapp De Linde",
+    "omschrijving": "Kleine zorginstelling, stakeholder Janny. Eerste caderronde met werkgroep en planners."
+  },
   "titel": "Roosterapp voor de zorginstelling",
   "zin": "Een app om een rooster te maken voor personeel in een zorginstelling.",
   "intro": "We willen weten wat deze app moet kunnen. Er zijn geen goede of foute antwoorden. Jij denkt mee, de beslisser beslist.",

@@ -82,6 +82,14 @@ final class Vragenlijst
         if (isset($v['intro']) && ! is_string($v['intro'])) {
             $f[] = 'Veld "intro" moet tekst zijn.';
         }
+        if (isset($v['project'])) {
+            $p = $v['project'];
+            if (! is_array($p) || ! $isTekst($p['naam'] ?? null)) {
+                $f[] = 'Veld "project" moet een "naam" hebben (of laat het veld weg).';
+            } elseif (isset($p['omschrijving']) && ! is_string($p['omschrijving'])) {
+                $f[] = 'Veld "project.omschrijving" moet tekst zijn.';
+            }
+        }
 
         // controle
         $c = $v['controle'] ?? null;
@@ -189,6 +197,22 @@ final class Vragenlijst
                 $f[] = "{$w}: \"tekst\" ontbreekt.";
             }
         }
+    }
+
+    /**
+     * Naam en omschrijving voor een nieuw project uit deze vragenlijst.
+     * Zonder "project"-blok: de titel en de zin.
+     *
+     * @return array{naam: string, omschrijving: string|null}
+     */
+    public static function projectGegevens(array $v): array
+    {
+        $oms = trim((string) ($v['project']['omschrijving'] ?? $v['zin']));
+
+        return [
+            'naam'         => mb_substr(trim((string) ($v['project']['naam'] ?? $v['titel'])), 0, 150),
+            'omschrijving' => $oms === '' ? null : $oms,
+        ];
     }
 
     /** @return int aantal scope-opties */

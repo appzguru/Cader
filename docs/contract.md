@@ -17,7 +17,8 @@ Volledig voorbeeld: [voorbeeld-vragenlijst.json](voorbeeld-vragenlijst.json).
 | Veld | Type | Verplicht | Betekenis |
 |------|------|-----------|-----------|
 | `schema` | `"scope-vragenlijst/1"` | ja | Versie van dit contract |
-| `id` | slug | ja | Vaste sleutel van deze vragenlijst, bv. `roosterapp-zorg-v1` |
+| `id` | slug | ja | Sleutel van deze vragenlijst, **uniek in heel Cader**, bv. `roosterapp-zorg-v1`. Hiermee haalt de skill later de antwoorden op. |
+| `project` | object | nee | Naam en omschrijving voor het project dat Cader aanmaakt (zie 1.0) |
 | `titel` | tekst | ja | Kop boven het formulier |
 | `zin` | tekst | ja | De app in één zin |
 | `intro` | tekst | nee | Korte uitleg op de welkomstpagina |
@@ -26,6 +27,16 @@ Volledig voorbeeld: [voorbeeld-vragenlijst.json](voorbeeld-vragenlijst.json).
 | `kader` | lijst | ja (≥ 1) | Kaderfeiten: meerkeuze, één antwoord per vraag (zie 1.3) |
 | `categorieen` | lijst | ja (≥ 1) | Scope-opties per categorie (zie 1.4) |
 | `slot` | object | nee | Optionele open vraag aan het eind (zie 1.5) |
+
+### 1.0 `project`
+
+```json
+"project": { "naam": "Roosterapp De Linde", "omschrijving": "Kleine zorginstelling, stakeholder Janny." }
+```
+
+Bij **+ Nieuw project** in Cader maakt Cader in één keer het project én de vragenlijst aan, met deze naam en
+omschrijving. Zonder `project`-blok wordt `titel` de projectnaam en `zin` de omschrijving. Bij een vragenlijst
+die aan een bestaand project wordt toegevoegd, wordt het blok genegeerd.
 
 **Sleutels (`id`)**: kleine letters, cijfers, `-` en `_`, beginnend met een letter.
 Alle id's van kadervragen, kaderopties, categorieën en scope-opties zijn **uniek binnen de hele vragenlijst**.
@@ -112,13 +123,14 @@ Eén object per respondent:
 
 ## 3. Export per project — schema `scope-export/1`
 
-Wat `php spark cader:export <project-id>` en de knop "Download JSON" leveren:
+Wat `php spark cader:export <vragenlijst-id | project-uuid> --no-header` en de knop "Download JSON" leveren.
+Met een vragenlijst-id bevat `vragenlijsten` alleen die ene vragenlijst; met een project-uuid alle vragenlijsten van het project.
 
 ```json
 {
   "schema": "scope-export/1",
   "geexporteerd": "2026-11-29T15:00:00+01:00",
-  "project": { "id": 3, "naam": "Roosterapp De Linde" },
+  "project": { "id": "3f2b8c1e-9a4d-4e7b-8c21-5d6f7a8b9c0d", "naam": "Roosterapp De Linde", "omschrijving": "..." },
   "vragenlijsten": [
     { "vragenlijst": { ...de volledige vragenlijst.json... },
       "antwoorden": [ { ...scope-antwoorden/1... }, ... ] }
@@ -128,3 +140,9 @@ Wat `php spark cader:export <project-id>` en de knop "Download JSON" leveren:
 
 Een project kan meerdere vragenlijsten hebben. Een vragenlijst wordt niet meer aangepast zodra er
 uitnodigingen zijn; een nieuwe versie is een nieuwe vragenlijst met een nieuwe `id`.
+
+Antwoorden ophalen vanuit een willekeurige projectmap:
+
+```bash
+ssh cader "cd domains/minisaas.nl/public_html/cader && php spark cader:export roosterapp-zorg-v1 --no-header" > antwoorden.json
+```

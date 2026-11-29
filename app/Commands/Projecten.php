@@ -14,12 +14,12 @@ class Projecten extends BaseCommand
     public function run(array $params)
     {
         $rijen = db_connect()->query(
-            'SELECT p.id, p.naam, COUNT(DISTINCT v.id) AS lijsten, COUNT(u.id) AS uitgenodigd,
+            'SELECT p.uuid, p.naam, GROUP_CONCAT(DISTINCT v.sleutel ORDER BY v.id SEPARATOR ", ") AS lijsten, COUNT(u.id) AS uitgenodigd,
                     COALESCE(SUM(u.status = "ingestuurd"), 0) AS ingestuurd
              FROM projecten p
              LEFT JOIN vragenlijsten v ON v.project_id = p.id
              LEFT JOIN uitnodigingen u ON u.vragenlijst_id = v.id
-             GROUP BY p.id, p.naam ORDER BY p.id'
+             GROUP BY p.id ORDER BY p.id'
         )->getResultArray();
 
         if ($rijen === []) {
@@ -28,7 +28,7 @@ class Projecten extends BaseCommand
             return EXIT_SUCCESS;
         }
 
-        CLI::table($rijen, ['id', 'project', 'vragenlijsten', 'uitgenodigd', 'ingestuurd']);
+        CLI::table($rijen, ['project-uuid', 'project', 'vragenlijsten', 'uitgenodigd', 'ingestuurd']);
 
         return EXIT_SUCCESS;
     }

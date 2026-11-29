@@ -3,11 +3,11 @@
 <?= $this->section('inhoud') ?>
 <div class="kruimel">
     <a href="<?= site_url('admin') ?>">Projecten</a>
-    <?php if ($project): ?> › <a href="<?= site_url('admin/projecten/' . $project['id']) ?>"><?= esc($project['naam']) ?></a><?php endif ?>
+    <?php if ($project): ?> › <a href="<?= site_url('admin/projecten/' . $project['uuid']) ?>"><?= esc($project['naam']) ?></a><?php endif ?>
 </div>
 <h1><?= $project ? 'Project bewerken' : 'Nieuw project' ?></h1>
 <div class="kaart" style="max-width:640px">
-    <form method="post" action="<?= site_url($project ? 'admin/projecten/' . $project['id'] : 'admin/projecten') ?>">
+    <form method="post" action="<?= site_url($project ? 'admin/projecten/' . $project['uuid'] : 'admin/projecten') ?>">
         <?= csrf_field() ?>
         <div class="veld">
             <label for="naam">Naam</label>
@@ -19,7 +19,7 @@
         </div>
         <div class="knoppen">
             <button><?= $project ? 'Opslaan' : 'Project aanmaken' ?></button>
-            <a class="knop licht" href="<?= site_url($project ? 'admin/projecten/' . $project['id'] : 'admin') ?>">Annuleren</a>
+            <a class="knop licht" href="<?= site_url($project ? 'admin/projecten/' . $project['uuid'] : 'admin') ?>">Annuleren</a>
         </div>
     </form>
 </div>

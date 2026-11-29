@@ -2,8 +2,8 @@
 <?= $this->section('titel') ?><?= $lijst ? 'Vragenlijst bewerken' : 'Vragenlijst toevoegen' ?><?= $this->endSection() ?>
 <?= $this->section('inhoud') ?>
 <div class="kruimel">
-    <a href="<?= site_url('admin') ?>">Projecten</a> › <a href="<?= site_url('admin/projecten/' . $project['id']) ?>"><?= esc($project['naam']) ?></a>
-    <?php if ($lijst): ?> › <a href="<?= site_url('admin/vragenlijsten/' . $lijst['id']) ?>"><?= esc($lijst['titel']) ?></a><?php endif ?>
+    <a href="<?= site_url('admin') ?>">Projecten</a> › <a href="<?= site_url('admin/projecten/' . $project['uuid']) ?>"><?= esc($project['naam']) ?></a>
+    <?php if ($lijst): ?> › <a href="<?= site_url('admin/vragenlijsten/' . $lijst['uuid']) ?>"><?= esc($lijst['titel']) ?></a><?php endif ?>
 </div>
 <h1><?= $lijst ? 'Vragenlijst bewerken' : 'Vragenlijst toevoegen' ?></h1>
 
@@ -15,7 +15,7 @@
 <?php endif ?>
 
 <div class="kaart">
-    <form method="post" enctype="multipart/form-data" action="<?= site_url($lijst ? 'admin/vragenlijsten/' . $lijst['id'] : 'admin/projecten/' . $project['id'] . '/vragenlijsten') ?>">
+    <form method="post" enctype="multipart/form-data" action="<?= site_url($lijst ? 'admin/vragenlijsten/' . $lijst['uuid'] : 'admin/projecten/' . $project['uuid'] . '/vragenlijsten') ?>">
         <?= csrf_field() ?>
         <div class="veld">
             <label for="bestand">Bestand uploaden</label>
@@ -29,7 +29,7 @@
         </div>
         <div class="knoppen">
             <button>Controleren en opslaan</button>
-            <a class="knop licht" href="<?= site_url($lijst ? 'admin/vragenlijsten/' . $lijst['id'] : 'admin/projecten/' . $project['id']) ?>">Annuleren</a>
+            <a class="knop licht" href="<?= site_url($lijst ? 'admin/vragenlijsten/' . $lijst['uuid'] : 'admin/projecten/' . $project['uuid']) ?>">Annuleren</a>
         </div>
     </form>
 </div>

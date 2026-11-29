@@ -9,36 +9,36 @@ use App\Models\VragenlijstModel;
 
 class Vragenlijsten extends AdminController
 {
-    public function nieuw($projectId)
+    public function nieuw($projectUuid)
     {
-        $project = $this->vind(model(ProjectModel::class), $projectId);
+        $project = $this->vind(model(ProjectModel::class), $projectUuid);
 
         return view('admin/vragenlijsten/form', ['project' => $project, 'lijst' => null, 'fouten' => [], 'json' => '']);
     }
 
-    public function opslaan($projectId)
+    public function opslaan($projectUuid)
     {
-        $project = $this->vind(model(ProjectModel::class), $projectId);
-        [$v, $fouten, $json] = $this->leesInvoer((int) $project['id']);
+        $project = $this->vind(model(ProjectModel::class), $projectUuid);
+        [$v, $fouten, $json] = $this->leesVragenlijst();
         if ($v === null) {
-            return view('admin/vragenlijsten/form', ['project' => $project, 'lijst' => null, 'fouten' => $fouten, 'json' => $json]);
+            return view('admin/vragenlijsten/form', ['project' => $project, 'lijst' => null, 'fouten' => $fouten ?: ['Upload of plak een vragenlijst.'], 'json' => $json]);
         }
 
         $id = model(VragenlijstModel::class)->insert([
             'project_id' => $project['id'],
             'sleutel'    => $v['id'],
             'titel'      => $v['titel'],
-            'inhoud'     => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'inhoud'     => self::alsJson($v),
         ]);
         model(ProjectModel::class)->raak((int) $project['id']);
 
-        return $this->terug("/admin/vragenlijsten/{$id}", 'Vragenlijst opgeslagen. Bekijk het voorbeeld en maak daarna de uitnodigingen.');
+        return $this->terug('/admin/vragenlijsten/' . model(VragenlijstModel::class)->find($id)['uuid'], 'Vragenlijst opgeslagen. Bekijk het voorbeeld en maak daarna de uitnodigingen.');
     }
 
-    public function toon($id)
+    public function toon($uuid)
     {
-        $rij     = $this->vind(model(VragenlijstModel::class), $id);
-        $project = $this->vind(model(ProjectModel::class), $rij['project_id']);
+        $rij     = $this->vind(model(VragenlijstModel::class), $uuid);
+        $project = $this->vindId(model(ProjectModel::class), $rij['project_id']);
         $v       = json_decode($rij['inhoud'], true);
         $uitn    = model(UitnodigingModel::class)->where('vragenlijst_id', $rij['id'])->orderBy('id')->findAll();
 
@@ -48,17 +48,17 @@ class Vragenlijsten extends AdminController
         }
 
         return view('admin/vragenlijsten/toon', [
-            'project'     => $project,
-            'rij'         => $rij,
-            'v'           => $v,
+            'project'       => $project,
+            'rij'           => $rij,
+            'v'             => $v,
             'uitnodigingen' => $uitn,
-            'antwoorden'  => $antwoorden,
+            'antwoorden'    => $antwoorden,
         ]);
     }
 
-    public function voorbeeld($id)
+    public function voorbeeld($uuid)
     {
-        $rij = $this->vind(model(VragenlijstModel::class), $id);
+        $rij = $this->vind(model(VragenlijstModel::class), $uuid);
 
         return view('invullen/formulier', [
             'v'          => json_decode($rij['inhoud'], true),
@@ -69,79 +69,50 @@ class Vragenlijsten extends AdminController
         ]);
     }
 
-    public function bewerken($id)
+    public function bewerken($uuid)
     {
-        $rij = $this->vind(model(VragenlijstModel::class), $id);
+        $rij = $this->vind(model(VragenlijstModel::class), $uuid);
         if ($this->opSlot($rij)) {
-            return $this->terug("/admin/vragenlijsten/{$rij['id']}", 'Deze vragenlijst staat op slot: er zijn al uitnodigingen. Maak een nieuwe vragenlijst met een nieuwe id.', 'fout');
+            return $this->terug("/admin/vragenlijsten/{$rij['uuid']}", 'Deze vragenlijst staat op slot: er zijn al uitnodigingen. Maak een nieuwe vragenlijst met een nieuwe id.', 'fout');
         }
-        $project = $this->vind(model(ProjectModel::class), $rij['project_id']);
+        $project = $this->vindId(model(ProjectModel::class), $rij['project_id']);
         $json    = json_encode(json_decode($rij['inhoud'], true), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         return view('admin/vragenlijsten/form', ['project' => $project, 'lijst' => $rij, 'fouten' => [], 'json' => $json]);
     }
 
-    public function bijwerken($id)
+    public function bijwerken($uuid)
     {
-        $rij = $this->vind(model(VragenlijstModel::class), $id);
+        $rij = $this->vind(model(VragenlijstModel::class), $uuid);
         if ($this->opSlot($rij)) {
-            return $this->terug("/admin/vragenlijsten/{$rij['id']}", 'Deze vragenlijst staat op slot: er zijn al uitnodigingen.', 'fout');
+            return $this->terug("/admin/vragenlijsten/{$rij['uuid']}", 'Deze vragenlijst staat op slot: er zijn al uitnodigingen.', 'fout');
         }
-        $project = $this->vind(model(ProjectModel::class), $rij['project_id']);
-        [$v, $fouten, $json] = $this->leesInvoer((int) $project['id'], (int) $rij['id']);
+        $project = $this->vindId(model(ProjectModel::class), $rij['project_id']);
+        [$v, $fouten, $json] = $this->leesVragenlijst((int) $rij['id']);
         if ($v === null) {
-            return view('admin/vragenlijsten/form', ['project' => $project, 'lijst' => $rij, 'fouten' => $fouten, 'json' => $json]);
+            return view('admin/vragenlijsten/form', ['project' => $project, 'lijst' => $rij, 'fouten' => $fouten ?: ['Upload of plak een vragenlijst.'], 'json' => $json]);
         }
 
         model(VragenlijstModel::class)->update($rij['id'], [
             'sleutel' => $v['id'],
             'titel'   => $v['titel'],
-            'inhoud'  => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'inhoud'  => self::alsJson($v),
         ]);
 
-        return $this->terug("/admin/vragenlijsten/{$rij['id']}", 'Vragenlijst bijgewerkt.');
+        return $this->terug("/admin/vragenlijsten/{$rij['uuid']}", 'Vragenlijst bijgewerkt.');
     }
 
-    public function verwijderen($id)
+    public function verwijderen($uuid)
     {
-        $rij = $this->vind(model(VragenlijstModel::class), $id);
+        $rij     = $this->vind(model(VragenlijstModel::class), $uuid);
+        $project = $this->vindId(model(ProjectModel::class), $rij['project_id']);
         model(VragenlijstModel::class)->delete($rij['id']);
 
-        return $this->terug("/admin/projecten/{$rij['project_id']}", "Vragenlijst \"{$rij['titel']}\" is verwijderd, met alle uitnodigingen en antwoorden.");
+        return $this->terug("/admin/projecten/{$project['uuid']}", "Vragenlijst \"{$rij['titel']}\" is verwijderd, met alle uitnodigingen en antwoorden.");
     }
 
     private function opSlot(array $rij): bool
     {
         return model(UitnodigingModel::class)->where('vragenlijst_id', $rij['id'])->countAllResults() > 0;
-    }
-
-    /**
-     * Leest de geüploade of geplakte JSON. Een bestand gaat voor.
-     *
-     * @return array{0: array|null, 1: list<string>, 2: string}
-     */
-    private function leesInvoer(int $projectId, ?int $eigenId = null): array
-    {
-        $json    = (string) $this->request->getPost('json');
-        $bestand = $this->request->getFile('bestand');
-        if ($bestand !== null && $bestand->isValid() && $bestand->getSize() > 0) {
-            if ($bestand->getSize() > 2_000_000) {
-                return [null, ['Het bestand is groter dan 2 MB.'], ''];
-            }
-            $json = (string) file_get_contents($bestand->getTempName());
-        }
-
-        [$v, $fouten] = Vragenlijst::lees($json);
-        if ($v !== null) {
-            $dubbel = model(VragenlijstModel::class)->where('project_id', $projectId)->where('sleutel', $v['id']);
-            if ($eigenId !== null) {
-                $dubbel->where('id !=', $eigenId);
-            }
-            if ($dubbel->countAllResults() > 0) {
-                return [null, ["Dit project heeft al een vragenlijst met id \"{$v['id']}\". Geef een nieuwe versie een nieuwe id, bv. \"{$v['id']}-2\"."], $json];
-            }
-        }
-
-        return [$v, $fouten, $json];
     }
 }

@@ -12,15 +12,35 @@ use App\Models\VragenlijstModel;
  */
 final class Export
 {
-    public static function project(int $projectId): ?array
+    /**
+     * Zoekt op project-uuid of op de id van een vragenlijst (zoals in vragenlijst.json).
+     * Bij een vragenlijst-id bevat de export alleen die ene vragenlijst.
+     */
+    public static function zoek(string $sleutel): ?array
+    {
+        $project = model(ProjectModel::class)->metUuid($sleutel);
+        if ($project !== null) {
+            return self::project((int) $project['id']);
+        }
+        $lijst = model(VragenlijstModel::class)->where('sleutel', $sleutel)->first();
+
+        return $lijst === null ? null : self::project((int) $lijst['project_id'], (int) $lijst['id']);
+    }
+
+    public static function project(int $projectId, ?int $alleenLijst = null): ?array
     {
         $project = model(ProjectModel::class)->find($projectId);
         if ($project === null) {
             return null;
         }
 
+        $q = model(VragenlijstModel::class)->where('project_id', $projectId)->orderBy('id');
+        if ($alleenLijst !== null) {
+            $q->where('id', $alleenLijst);
+        }
+
         $lijsten = [];
-        foreach (model(VragenlijstModel::class)->where('project_id', $projectId)->orderBy('id')->findAll() as $rij) {
+        foreach ($q->findAll() as $rij) {
             $v           = json_decode($rij['inhoud'], true);
             $antwoorden  = [];
             foreach (model(UitnodigingModel::class)->where('vragenlijst_id', $rij['id'])->orderBy('id')->findAll() as $u) {
@@ -32,7 +52,7 @@ final class Export
         return [
             'schema'        => Vragenlijst::SCHEMA_EXPORT,
             'geexporteerd'  => (new \DateTimeImmutable('now', new \DateTimeZone(config('App')->appTimezone)))->format(DATE_ATOM),
-            'project'       => ['id' => (int) $project['id'], 'naam' => $project['naam']],
+            'project'       => ['id' => $project['uuid'], 'naam' => $project['naam'], 'omschrijving' => $project['omschrijving']],
             'vragenlijsten' => $lijsten,
         ];
     }

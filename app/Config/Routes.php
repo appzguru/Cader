@@ -3,6 +3,8 @@
 use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
+$routes->addPlaceholder('uuid', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}');
+
 $routes->get('/', 'Home::index');
 
 // Admin: inloggen
@@ -16,25 +18,25 @@ $routes->group('admin', ['filter' => 'admin', 'namespace' => 'App\Controllers\Ad
 
     $r->get('projecten/nieuw', 'Projecten::nieuw');
     $r->post('projecten', 'Projecten::opslaan');
-    $r->get('projecten/(:num)', 'Projecten::toon/$1');
-    $r->get('projecten/(:num)/bewerken', 'Projecten::bewerken/$1');
-    $r->post('projecten/(:num)', 'Projecten::bijwerken/$1');
-    $r->post('projecten/(:num)/verwijderen', 'Projecten::verwijderen/$1');
-    $r->get('projecten/(:num)/export', 'Projecten::export/$1');
+    $r->get('projecten/(:uuid)', 'Projecten::toon/$1');
+    $r->get('projecten/(:uuid)/bewerken', 'Projecten::bewerken/$1');
+    $r->post('projecten/(:uuid)', 'Projecten::bijwerken/$1');
+    $r->post('projecten/(:uuid)/verwijderen', 'Projecten::verwijderen/$1');
+    $r->get('projecten/(:uuid)/export', 'Projecten::export/$1');
 
-    $r->get('projecten/(:num)/vragenlijsten/nieuw', 'Vragenlijsten::nieuw/$1');
-    $r->post('projecten/(:num)/vragenlijsten', 'Vragenlijsten::opslaan/$1');
-    $r->get('vragenlijsten/(:num)', 'Vragenlijsten::toon/$1');
-    $r->get('vragenlijsten/(:num)/voorbeeld', 'Vragenlijsten::voorbeeld/$1');
-    $r->get('vragenlijsten/(:num)/bewerken', 'Vragenlijsten::bewerken/$1');
-    $r->post('vragenlijsten/(:num)', 'Vragenlijsten::bijwerken/$1');
-    $r->post('vragenlijsten/(:num)/verwijderen', 'Vragenlijsten::verwijderen/$1');
+    $r->get('projecten/(:uuid)/vragenlijsten/nieuw', 'Vragenlijsten::nieuw/$1');
+    $r->post('projecten/(:uuid)/vragenlijsten', 'Vragenlijsten::opslaan/$1');
+    $r->get('vragenlijsten/(:uuid)', 'Vragenlijsten::toon/$1');
+    $r->get('vragenlijsten/(:uuid)/voorbeeld', 'Vragenlijsten::voorbeeld/$1');
+    $r->get('vragenlijsten/(:uuid)/bewerken', 'Vragenlijsten::bewerken/$1');
+    $r->post('vragenlijsten/(:uuid)', 'Vragenlijsten::bijwerken/$1');
+    $r->post('vragenlijsten/(:uuid)/verwijderen', 'Vragenlijsten::verwijderen/$1');
 
-    $r->post('vragenlijsten/(:num)/uitnodigingen', 'Uitnodigingen::toevoegen/$1');
-    $r->get('uitnodigingen/(:num)', 'Uitnodigingen::toon/$1');
-    $r->post('uitnodigingen/(:num)/hernoemen', 'Uitnodigingen::hernoemen/$1');
-    $r->post('uitnodigingen/(:num)/heropenen', 'Uitnodigingen::heropenen/$1');
-    $r->post('uitnodigingen/(:num)/verwijderen', 'Uitnodigingen::verwijderen/$1');
+    $r->post('vragenlijsten/(:uuid)/uitnodigingen', 'Uitnodigingen::toevoegen/$1');
+    $r->get('uitnodigingen/(:uuid)', 'Uitnodigingen::toon/$1');
+    $r->post('uitnodigingen/(:uuid)/hernoemen', 'Uitnodigingen::hernoemen/$1');
+    $r->post('uitnodigingen/(:uuid)/heropenen', 'Uitnodigingen::heropenen/$1');
+    $r->post('uitnodigingen/(:uuid)/verwijderen', 'Uitnodigingen::verwijderen/$1');
 });
 
 // Respondent: persoonlijke link, bv. https://cader.minisaas.nl/Ab3dE...

@@ -10,16 +10,16 @@ use App\Models\VragenlijstModel;
 class Uitnodigingen extends AdminController
 {
     /** Eén naam per regel → één uitnodiging (= unieke link) per naam. */
-    public function toevoegen($vragenlijstId)
+    public function toevoegen($vragenlijstUuid)
     {
-        $lijst = $this->vind(model(VragenlijstModel::class), $vragenlijstId);
+        $lijst = $this->vind(model(VragenlijstModel::class), $vragenlijstUuid);
         $namen = array_values(array_unique(array_filter(array_map(
             static fn ($n) => mb_substr(trim($n), 0, 150),
             preg_split('/\R/', (string) $this->request->getPost('namen')) ?: []
         ), static fn ($n) => $n !== '')));
 
         if ($namen === []) {
-            return $this->terug("/admin/vragenlijsten/{$lijst['id']}#uitnodigingen", 'Vul minstens één naam in.', 'fout');
+            return $this->terug("/admin/vragenlijsten/{$lijst['uuid']}#uitnodigingen", 'Vul minstens één naam in.', 'fout');
         }
 
         foreach ($namen as $naam) {
@@ -34,50 +34,50 @@ class Uitnodigingen extends AdminController
 
         $n = count($namen);
 
-        return $this->terug("/admin/vragenlijsten/{$lijst['id']}#uitnodigingen", $n === 1 ? 'Uitnodiging gemaakt. Kopieer de link en stuur hem op.' : "{$n} uitnodigingen gemaakt. Kopieer de links en stuur ze op.");
+        return $this->terug("/admin/vragenlijsten/{$lijst['uuid']}#uitnodigingen", $n === 1 ? 'Uitnodiging gemaakt. Kopieer de link en stuur hem op.' : "{$n} uitnodigingen gemaakt. Kopieer de links en stuur ze op.");
     }
 
-    public function toon($id)
+    public function toon($uuid)
     {
-        $u     = $this->vind(model(UitnodigingModel::class), $id);
-        $rij   = $this->vind(model(VragenlijstModel::class), $u['vragenlijst_id']);
+        $u     = $this->vind(model(UitnodigingModel::class), $uuid);
+        $rij   = $this->vindId(model(VragenlijstModel::class), $u['vragenlijst_id']);
         $v     = json_decode($rij['inhoud'], true);
 
         return view('admin/uitnodigingen/toon', [
             'u'       => $u,
             'rij'     => $rij,
-            'project' => $this->vind(model(ProjectModel::class), $rij['project_id']),
+            'project' => $this->vindId(model(ProjectModel::class), $rij['project_id']),
             'v'       => $v,
             'a'       => Vragenlijst::alsAntwoord($v, $u),
         ]);
     }
 
-    public function hernoemen($id)
+    public function hernoemen($uuid)
     {
-        $u    = $this->vind(model(UitnodigingModel::class), $id);
+        $u    = $this->vind(model(UitnodigingModel::class), $uuid);
         $naam = mb_substr(trim((string) $this->request->getPost('naam')), 0, 150);
         if ($naam !== '') {
             model(UitnodigingModel::class)->update($u['id'], ['naam' => $naam]);
         }
 
-        return $this->terug("/admin/vragenlijsten/{$u['vragenlijst_id']}#uitnodigingen", 'Naam aangepast.');
+        return $this->terug($this->lijstUrl($u), 'Naam aangepast.');
     }
 
     /** Ingestuurd formulier weer openzetten, zodat de respondent kan aanpassen. */
-    public function heropenen($id)
+    public function heropenen($uuid)
     {
-        $u = $this->vind(model(UitnodigingModel::class), $id);
+        $u = $this->vind(model(UitnodigingModel::class), $uuid);
         model(UitnodigingModel::class)->update($u['id'], ['status' => 'bezig', 'ingestuurd' => null]);
 
-        return $this->terug("/admin/vragenlijsten/{$u['vragenlijst_id']}#uitnodigingen", "Het formulier van {$u['naam']} staat weer open. De link werkt weer.");
+        return $this->terug($this->lijstUrl($u), "Het formulier van {$u['naam']} staat weer open. De link werkt weer.");
     }
 
-    public function verwijderen($id)
+    public function verwijderen($uuid)
     {
-        $u = $this->vind(model(UitnodigingModel::class), $id);
+        $u = $this->vind(model(UitnodigingModel::class), $uuid);
         model(UitnodigingModel::class)->delete($u['id']);
 
-        return $this->terug("/admin/vragenlijsten/{$u['vragenlijst_id']}#uitnodigingen", "Uitnodiging van {$u['naam']} verwijderd. De link werkt niet meer.");
+        return $this->terug($this->lijstUrl($u), "Uitnodiging van {$u['naam']} verwijderd. De link werkt niet meer.");
     }
 
     /** 24 tekens uit [A-Za-z0-9]: ruim 140 bits, niet te raden. */
@@ -92,5 +92,10 @@ class Uitnodigingen extends AdminController
         } while (model(UitnodigingModel::class)->where('token', $t)->countAllResults() > 0);
 
         return $t;
+    }
+
+    private function lijstUrl(array $u): string
+    {
+        return '/admin/vragenlijsten/' . $this->vindId(model(VragenlijstModel::class), $u['vragenlijst_id'])['uuid'] . '#uitnodigingen';
     }
 }

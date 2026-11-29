@@ -10,12 +10,11 @@
     <p class="zacht" style="margin:0">Nog geen projecten. Begin met <a href="<?= site_url('admin/projecten/nieuw') ?>">een nieuw project</a>.</p>
 <?php else: ?>
     <div class="tabel-scroll"><table>
-        <thead><tr><th>Id</th><th>Project</th><th class="getal">Vragenlijsten</th><th class="getal">Ingestuurd</th><th class="verberg-mobiel">Laatst gewijzigd</th></tr></thead>
+        <thead><tr><th>Project</th><th class="getal">Vragenlijsten</th><th class="getal">Ingestuurd</th><th class="verberg-mobiel">Laatst gewijzigd</th></tr></thead>
         <tbody>
         <?php foreach ($projecten as $p): ?>
             <tr>
-                <td class="zacht"><?= $p['id'] ?></td>
-                <td><a href="<?= site_url('admin/projecten/' . $p['id']) ?>"><b><?= esc($p['naam']) ?></b></a></td>
+                <td><a href="<?= site_url('admin/projecten/' . $p['uuid']) ?>"><b><?= esc($p['naam']) ?></b></a></td>
                 <td class="getal"><?= (int) $p['lijsten'] ?></td>
                 <td class="getal"><?= (int) $p['ingestuurd'] ?> / <?= (int) $p['uitgenodigd'] ?></td>
                 <td class="zacht verberg-mobiel"><?= date('d-m-Y H:i', strtotime($p['gewijzigd'])) ?></td>
