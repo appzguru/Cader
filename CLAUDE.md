@@ -51,3 +51,10 @@ Er is geen testdatabase: testdata maak je in een project en ruim je op door het 
 bestanden, draait migraties. De server-`.env` staat in `~/domains/minisaas.nl/public_html/cader/.env`
 (buiten de webroot `public/`) en wordt nooit overschreven. Admin-wachtwoord wijzigen:
 `ssh cader "cd domains/minisaas.nl/public_html/cader && php spark cader:wachtwoord"`.
+
+## Skills (`/cader-<doel>`)
+Elke skill voor de Cader-werkwijze heet `/cader-<doel>`. De bron staat in [skills/](skills/); installeren in
+`~/.claude/skills` (met `docs/contract.md` en het voorbeeld als referentie) gaat met `bash skills/installeer.sh`.
+Draai dat opnieuw na elke wijziging aan een skill of aan het contract.
+- `/cader-vragenlijst` — maakt `vragenlijst.json` + `voortgang.md` in een projectmap, valideert via
+  `ssh cader … cader:valideer --stdin`.

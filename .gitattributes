@@ -13,3 +13,4 @@
 /.gitattributes export-ignore
 /phpunit.dist.xml export-ignore
 /env export-ignore
+/skills export-ignore
