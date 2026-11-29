@@ -58,3 +58,7 @@ Elke skill voor de Cader-werkwijze heet `/cader-<doel>`. De bron staat in [skill
 Draai dat opnieuw na elke wijziging aan een skill of aan het contract.
 - `/cader-vragenlijst` — maakt `vragenlijst.json` + `voortgang.md` in een projectmap, valideert via
   `ssh cader … cader:valideer --stdin`.
+- `/cader-scope` — haalt antwoorden op naar `antwoorden/<id>_alle.json`, schrijft per invuller
+  `antwoorden/<id>_<naam>.md` en maakt `scope.md` (voorstel MVP/v2/buiten scope). Het rekenwerk zit in
+  `skills/cader-scope/scripts/verwerk.php` (getest op `docs/voorbeeld-export.json`, die lokaal staat en niet in git
+  hoort: echte antwoorden).

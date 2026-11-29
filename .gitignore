@@ -20,3 +20,8 @@ writable/uploads/*
 .vscode/
 .idea/
 *.log
+
+# Echte antwoorden van respondenten: niet in git
+/docs/voorbeeld-export.json
+antwoorden/
+antwoorden.json

@@ -152,5 +152,9 @@ Zet de vragenlijst op `concept`. Op `ter review` pas als Edwin zegt dat hij hem 
 ### 7. Afronden
 Sluit kort af met:
 - het pad van `vragenlijst.json` en de id
-- de volgende stap: uploaden via **+ Nieuw project** op https://cader.minisaas.nl/admin/projecten/nieuw, daarna
-  namen invullen en de links versturen
+- de volgende stap, afhankelijk van of er al een project in Cader is:
+  - **Eerste vragenlijst**, of de vorige id staat niet meer in Cader (`cader:projecten`): uploaden via
+    **+ Nieuw project** op https://cader.minisaas.nl/admin/projecten/nieuw
+  - **Nieuwe versie** terwijl de vorige id nog in Cader staat: in Cader het bestaande project openen en daar
+    **+ Vragenlijst toevoegen** gebruiken, anders ontstaat er een tweede project
+- daarna: namen invullen en de links versturen

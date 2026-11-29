@@ -13,5 +13,7 @@ for map in skills/cader-*/; do
     mkdir -p "$DOEL/$naam/referentie"
     cp -r "$map". "$DOEL/$naam/"
     cp docs/contract.md docs/voorbeeld-vragenlijst.json "$DOEL/$naam/referentie/"
+    # voorbeeld-export.json bevat echte antwoorden en staat niet in git; meenemen als hij er lokaal is
+    [ -f docs/voorbeeld-export.json ] && cp docs/voorbeeld-export.json "$DOEL/$naam/referentie/"
     echo "✓ /$naam → $DOEL/$naam"
 done
