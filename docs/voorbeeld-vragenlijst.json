@@ -1,0 +1,184 @@
+{
+  "schema": "scope-vragenlijst/1",
+  "id": "roosterapp-zorg-v1",
+  "titel": "Roosterapp voor de zorginstelling",
+  "zin": "Een app om een rooster te maken voor personeel in een zorginstelling.",
+  "intro": "We willen weten wat deze app moet kunnen. Er zijn geen goede of foute antwoorden. Jij denkt mee, de beslisser beslist.",
+  "controle": {
+    "vraag": "Klopt deze omschrijving van de app?",
+    "keuzes": [
+      { "id": "ja", "tekst": "Ja", "gevolg": "door" },
+      { "id": "bijna", "tekst": "Bijna", "gevolg": "door_met_toelichting", "toelichting": "Wat zou je anders zeggen?" },
+      { "id": "nee", "tekst": "Nee", "gevolg": "stop_met_toelichting", "toelichting": "Hoe zou jij de app omschrijven?" }
+    ]
+  },
+  "keuzes": [
+    { "id": "nu", "tekst": "Nu", "uitleg": "Nodig in de eerste versie" },
+    { "id": "later", "tekst": "Later", "uitleg": "Wil ik wel, maar het kan wachten" },
+    { "id": "niet", "tekst": "Niet", "uitleg": "Hoort niet in deze app" }
+  ],
+  "kader": [
+    {
+      "id": "k-medewerkers",
+      "vraag": "Hoeveel medewerkers worden er ingeroosterd?",
+      "opties": [
+        { "id": "k-medewerkers-1", "tekst": "Minder dan 15" },
+        { "id": "k-medewerkers-2", "tekst": "15 tot 50" },
+        { "id": "k-medewerkers-3", "tekst": "50 tot 150" },
+        { "id": "k-medewerkers-4", "tekst": "Meer dan 150" }
+      ]
+    },
+    {
+      "id": "k-locaties",
+      "vraag": "Op hoeveel locaties wordt gewerkt?",
+      "opties": [
+        { "id": "k-locaties-1", "tekst": "Eén locatie" },
+        { "id": "k-locaties-2", "tekst": "2 tot 5 locaties" },
+        { "id": "k-locaties-3", "tekst": "Meer dan 5 locaties" }
+      ]
+    },
+    {
+      "id": "k-tijden",
+      "vraag": "Wanneer wordt er gewerkt?",
+      "opties": [
+        { "id": "k-tijden-1", "tekst": "Alleen overdag op werkdagen" },
+        { "id": "k-tijden-2", "tekst": "Overdag en 's avonds, ook in het weekend" },
+        { "id": "k-tijden-3", "tekst": "Dag en nacht, zeven dagen per week" }
+      ]
+    },
+    {
+      "id": "k-wie-nu",
+      "vraag": "Wie maakt nu het rooster?",
+      "opties": [
+        { "id": "k-wie-nu-1", "tekst": "Eén vaste planner" },
+        { "id": "k-wie-nu-2", "tekst": "Elke teamleider voor het eigen team" },
+        { "id": "k-wie-nu-3", "tekst": "Het team samen" },
+        { "id": "k-wie-nu-4", "tekst": "Iemand anders" }
+      ]
+    },
+    {
+      "id": "k-vooruit",
+      "vraag": "Hoe ver vooruit wordt er geroosterd?",
+      "opties": [
+        { "id": "k-vooruit-1", "tekst": "Een week of minder" },
+        { "id": "k-vooruit-2", "tekst": "Twee tot vier weken" },
+        { "id": "k-vooruit-3", "tekst": "Meer dan een maand" }
+      ]
+    },
+    {
+      "id": "k-waarmee",
+      "vraag": "Waarmee wordt het rooster nu gemaakt?",
+      "opties": [
+        { "id": "k-waarmee-1", "tekst": "Op papier of een whiteboard" },
+        { "id": "k-waarmee-2", "tekst": "In Excel of een ander rekenblad" },
+        { "id": "k-waarmee-3", "tekst": "In een roosterprogramma" },
+        { "id": "k-waarmee-4", "tekst": "Anders" }
+      ]
+    }
+  ],
+  "categorieen": [
+    {
+      "id": "c-rooster-maken",
+      "titel": "Het rooster maken",
+      "opties": [
+        { "id": "o-vaste-diensten", "tekst": "Vaste diensten (zoals vroeg, laat, nacht) één keer instellen en steeds hergebruiken" },
+        { "id": "o-basisrooster", "tekst": "Een vast basisrooster dat elke periode terugkomt" },
+        { "id": "o-voorstel", "tekst": "De app doet zelf een voorstel voor het rooster" },
+        { "id": "o-bezetting", "tekst": "Per dienst instellen hoeveel mensen er minimaal nodig zijn" },
+        { "id": "o-waarschuwing-onderbezet", "tekst": "Een waarschuwing als een dienst te weinig mensen heeft" },
+        { "id": "o-kopieren", "tekst": "Een rooster van een eerdere week kopiëren" }
+      ]
+    },
+    {
+      "id": "c-beschikbaarheid",
+      "titel": "Beschikbaarheid en wensen",
+      "opties": [
+        { "id": "o-beschikbaarheid-opgeven", "tekst": "Medewerkers geven zelf op wanneer ze kunnen werken" },
+        { "id": "o-wensen", "tekst": "Medewerkers geven voorkeuren op, zoals liever geen nachtdienst" },
+        { "id": "o-vaste-vrije-dagen", "tekst": "Vaste vrije dagen per medewerker vastleggen" },
+        { "id": "o-deadline-wensen", "tekst": "Een uiterste datum waarop wensen binnen moeten zijn" },
+        { "id": "o-zien-wie-niet-kan", "tekst": "De planner ziet bij het plannen direct wie niet kan" }
+      ]
+    },
+    {
+      "id": "c-ruilen",
+      "titel": "Ruilen en vervangen",
+      "opties": [
+        { "id": "o-ruilen-onderling", "tekst": "Medewerkers ruilen onderling diensten via de app" },
+        { "id": "o-ruilen-goedkeuring", "tekst": "Een ruil moet eerst worden goedgekeurd door de planner" },
+        { "id": "o-open-diensten", "tekst": "Open diensten aanbieden waar iedereen op kan reageren" },
+        { "id": "o-ziekmelden", "tekst": "Ziekmelden via de app" },
+        { "id": "o-vervanger-zoeken", "tekst": "De app zoekt bij ziekte zelf naar een geschikte vervanger" }
+      ]
+    },
+    {
+      "id": "c-verlof",
+      "titel": "Verlof en afwezigheid",
+      "opties": [
+        { "id": "o-verlof-aanvragen", "tekst": "Verlof aanvragen via de app" },
+        { "id": "o-verlof-goedkeuren", "tekst": "Verlof goedkeuren of afwijzen via de app" },
+        { "id": "o-verlof-saldo", "tekst": "Medewerkers zien hoeveel verlof ze nog hebben" },
+        { "id": "o-afwezigheid-overzicht", "tekst": "Een overzicht van wie wanneer afwezig is" },
+        { "id": "o-vakantieperiode", "tekst": "Regels voor drukke periodes, zoals de zomervakantie" }
+      ]
+    },
+    {
+      "id": "c-regels",
+      "titel": "Regels en contracten",
+      "opties": [
+        { "id": "o-contracturen", "tekst": "Contracturen per medewerker vastleggen" },
+        { "id": "o-uren-bewaken", "tekst": "Een waarschuwing als iemand te veel of te weinig uren krijgt" },
+        { "id": "o-arbeidstijden", "tekst": "Controle op de wettelijke rusttijden tussen diensten" },
+        { "id": "o-bevoegdheden", "tekst": "Vastleggen wie welke diensten mag doen, zoals BIG-geregistreerd of BHV" },
+        { "id": "o-leerlingen", "tekst": "Leerlingen en stagiairs alleen samen met een begeleider inroosteren" }
+      ]
+    },
+    {
+      "id": "c-inzien",
+      "titel": "Het rooster inzien",
+      "opties": [
+        { "id": "o-eigen-rooster-telefoon", "tekst": "Medewerkers zien hun eigen rooster op de telefoon" },
+        { "id": "o-hele-team", "tekst": "Medewerkers zien ook wie er met hen werkt" },
+        { "id": "o-agenda", "tekst": "Het rooster verschijnt in de eigen agenda van de medewerker" },
+        { "id": "o-melding-wijziging", "tekst": "Een melding als het rooster verandert" },
+        { "id": "o-afdrukken", "tekst": "Het rooster afdrukken om op te hangen" }
+      ]
+    },
+    {
+      "id": "c-communicatie",
+      "titel": "Communicatie",
+      "opties": [
+        { "id": "o-berichten-team", "tekst": "Berichten sturen aan het hele team" },
+        { "id": "o-berichten-persoon", "tekst": "Berichten sturen aan één medewerker" },
+        { "id": "o-overdracht", "tekst": "Een overdrachtsnotitie bij elke dienst" },
+        { "id": "o-mededelingen", "tekst": "Een prikbord met mededelingen" }
+      ]
+    },
+    {
+      "id": "c-uren",
+      "titel": "Uren en salaris",
+      "opties": [
+        { "id": "o-gewerkte-uren", "tekst": "Gewerkte uren bijhouden" },
+        { "id": "o-overuren", "tekst": "Overuren en meeruren zien" },
+        { "id": "o-toeslagen", "tekst": "Toeslagen voor avond, nacht en weekend berekenen" },
+        { "id": "o-salarisadministratie", "tekst": "Uren doorsturen naar de salarisadministratie" },
+        { "id": "o-inklokken", "tekst": "In- en uitklokken bij begin en einde van een dienst" }
+      ]
+    },
+    {
+      "id": "c-overzicht",
+      "titel": "Overzicht en beheer",
+      "opties": [
+        { "id": "o-overzicht-bezetting", "tekst": "Een overzicht van de bezetting per week of maand" },
+        { "id": "o-overzicht-verzuim", "tekst": "Een overzicht van ziekteverzuim" },
+        { "id": "o-meerdere-planners", "tekst": "Meerdere mensen kunnen het rooster bewerken" },
+        { "id": "o-geschiedenis", "tekst": "Terugzien wie wat heeft veranderd in het rooster" },
+        { "id": "o-medewerkers-beheren", "tekst": "Medewerkers toevoegen en verwijderen" }
+      ]
+    }
+  ],
+  "slot": {
+    "vraag": "Mis je iets?",
+    "uitleg": "Iets wat er niet tussen stond, maar wat jij belangrijk vindt."
+  }
+}

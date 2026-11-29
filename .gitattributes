@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+
+# Niet mee naar de server (git archive in deploy.sh)
+/docs export-ignore
+/CADER-framework export-ignore
+/tests export-ignore
+/deploy.sh export-ignore
+/CLAUDE.md export-ignore
+/README.md export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
+/phpunit.dist.xml export-ignore
+/env export-ignore
