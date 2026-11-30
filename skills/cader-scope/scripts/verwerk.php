@@ -13,8 +13,8 @@
  * - Alleen ingestuurde lijsten tellen mee. Wie op de omschrijving "stop" koos, telt niet mee voor kader/scope.
  * - Voorstel per optie = de meest gekozen keuze. Bij gelijkspel: Later ("twijfel = Later").
  * - Verdeeld (⚠) = de meest gekozen keuze haalt minder dan 2/3 van de stemmen.
- * - Een toekomstig veld "features" (keuze per categorie) wordt gebruikt voor opties zonder eigen keuze;
- *   die tellen mee als "afgeleid".
+ * - Trechter: "features" is de keuze per categorie (eerste ronde). Alleen bij Nu zijn de opties gevraagd;
+ *   bij Later/Niet krijgen de opties de keuze van de feature ("afgeleid").
  */
 
 if ($argc < 3) {
@@ -135,7 +135,8 @@ foreach ($antwoorden as $a) {
                 $per[$k ?? 'open'][] = $opt['tekst'] . ($afg ? ' *(via de feature)*' : '');
             }
             $o[] = '';
-            $o[] = "### {$c['titel']}";
+            $fk  = ((array) ($a['features'] ?? []))[$c['id']] ?? null;
+            $o[] = "### {$c['titel']}" . ($fk ? " — onderwerp: {$keuzeTekst[$fk]}" : '');
             $o[] = '';
             $o[] = sprintf('Nu %d · Later %d · Niet %d', count($per['nu']), count($per['later']), count($per['niet'])) . ($per['open'] ? ' · open ' . count($per['open']) : '');
             foreach (['nu' => $keuzeTekst['nu'], 'later' => $keuzeTekst['later'], 'niet' => $keuzeTekst['niet'], 'open' => 'Niet beantwoord'] as $k => $kop) {
@@ -248,6 +249,29 @@ foreach ($v['kader'] as $q) {
         $delen[] = $md($t[$k] ?? $k) . ($n > 1 ? " ({$aantal})" : '');
     }
     $s[] = '| ' . $md($q['vraag']) . ' | ' . ($delen ? implode(' · ', $delen) : '—') . ' |';
+}
+
+$metFeatures = array_filter($tellers, fn ($a) => ! empty($a['features']));
+if ($metFeatures) {
+    $s[] = '';
+    $s[] = '## Onderwerpen (eerste ronde)';
+    $s[] = '';
+    $s[] = 'Eerst koos iedereen per onderwerp. Alleen bij Nu zijn daarna de onderdelen gevraagd.';
+    $s[] = '';
+    $s[] = '| Onderwerp | Nu | Later | Niet | |';
+    $s[] = '|---|---|---|---|---|';
+    foreach ($v['categorieen'] as $c) {
+        $t = ['nu' => 0, 'later' => 0, 'niet' => 0];
+        foreach ($metFeatures as $a) {
+            $k = ((array) $a['features'])[$c['id']] ?? null;
+            if (isset($t[$k])) {
+                $t[$k]++;
+            }
+        }
+        $som  = array_sum($t);
+        $s[]  = '| ' . $md($c['titel']) . " | {$t['nu']} | {$t['later']} | {$t['niet']} | "
+            . ($som > 1 && max($t) < (int) ceil(2 * $som / 3) ? '⚠ verdeeld' : '') . ' |';
+    }
 }
 
 $koppen = ['nu' => 'Voorstel MVP (Nu)', 'later' => 'Voorstel v2 (Later)', 'niet' => 'Voorstel buiten scope (Niet)'];

@@ -173,3 +173,11 @@ td.getal, th.getal { text-align: right; font-variant-numeric: tabular-nums; }
   .uitleg-keuzes { grid-template-columns: 1fr; }
   .verberg-mobiel { display: none; }
 }
+
+/* Trechter: eerst per onderwerp */
+.optie.feature p b { font-size: 1.05rem; }
+.onderdelen { margin: -.3rem 0 .6rem; font-size: .85rem; color: var(--inkt-zacht); }
+.onderdelen summary { cursor: pointer; color: var(--grijs); }
+.onderdelen ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+.onderdelen li { margin: .15rem 0; }
+.stip.afgeleid { opacity: .45; }

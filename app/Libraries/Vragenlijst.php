@@ -236,7 +236,7 @@ final class Vragenlijst
     /** Lege antwoordstructuur. */
     public static function leegAntwoord(): array
     {
-        return ['controle' => null, 'kader' => [], 'scope' => [], 'overig' => ''];
+        return ['controle' => null, 'kader' => [], 'features' => [], 'scope' => [], 'overig' => ''];
     }
 
     /**
@@ -266,6 +266,14 @@ final class Vragenlijst
                 if ($o['id'] === $gekozen) {
                     $uit['kader'][$vraag['id']] = $gekozen;
                 }
+            }
+        }
+
+        $featIn = is_array($in['features'] ?? null) ? $in['features'] : [];
+        foreach ($v['categorieen'] as $cat) {
+            $w = $featIn[$cat['id']] ?? null;
+            if (in_array($w, self::SCOPE_KEUZES, true)) {
+                $uit['features'][$cat['id']] = $w;
             }
         }
 
@@ -314,7 +322,14 @@ final class Vragenlijst
         if ($kaderOpen > 0) {
             $mis[] = "Over de organisatie: nog {$kaderOpen} vra" . ($kaderOpen === 1 ? 'ag' : 'gen') . ' open.';
         }
+        $featOpen = count(array_filter($v['categorieen'], static fn ($c) => ! isset($a['features'][$c['id']])));
+        if ($featOpen > 0) {
+            $mis[] = "Wat moet de app kunnen: nog {$featOpen} " . ($featOpen === 1 ? 'onderwerp' : 'onderwerpen') . ' open.';
+        }
         foreach ($v['categorieen'] as $cat) {
+            if (($a['features'][$cat['id']] ?? null) !== 'nu') {
+                continue;
+            }
             $open = 0;
             foreach ($cat['opties'] as $o) {
                 if (! isset($a['scope'][$o['id']])) {
@@ -330,6 +345,22 @@ final class Vragenlijst
     }
 
     /**
+     * De trechter: de categorieën (features) die iemand op Nu zette. Alleen daarvan worden de
+     * losse opties gevraagd. Antwoorden zonder "features" (van vóór de trechter): alle categorieën.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function verdiepen(array $v, array $a): array
+    {
+        $features = (array) ($a['features'] ?? []);
+        if ($features === []) {
+            return $v['categorieen'];
+        }
+
+        return array_values(array_filter($v['categorieen'], static fn ($c) => ($features[$c['id']] ?? null) === 'nu'));
+    }
+
+    /**
      * Een uitnodigingsrij als `scope-antwoorden/1`.
      */
     public static function alsAntwoord(array $v, array $uitnodiging): array
@@ -338,9 +369,22 @@ final class Vragenlijst
         $a = is_array($a) ? array_merge(self::leegAntwoord(), $a) : self::leegAntwoord();
 
         if (($a['controle']['keuze'] ?? null) !== null && self::gevolg($v, $a['controle']['keuze']) === 'stop_met_toelichting') {
-            $a['kader'] = [];
-            $a['scope'] = [];
+            $a['kader']    = [];
+            $a['features'] = [];
+            $a['scope']    = [];
         }
+
+        // Alleen opties van features op Nu: wie een feature later op Later zette, heeft oude
+        // optie-keuzes die niet meer gelden.
+        $scope = [];
+        foreach (self::verdiepen($v, $a) as $cat) {
+            foreach ($cat['opties'] as $o) {
+                if (isset($a['scope'][$o['id']])) {
+                    $scope[$o['id']] = $a['scope'][$o['id']];
+                }
+            }
+        }
+        $a['scope'] = $scope;
 
         return [
             'schema'      => self::SCHEMA_ANTWOORD,
@@ -350,6 +394,7 @@ final class Vragenlijst
             'ingevuld'    => self::iso($uitnodiging['ingestuurd'] ?? null),
             'controle'    => $a['controle'],
             'kader'       => (object) $a['kader'],
+            'features'    => (object) $a['features'],
             'scope'       => (object) $a['scope'],
             'overig'      => $a['overig'],
         ];

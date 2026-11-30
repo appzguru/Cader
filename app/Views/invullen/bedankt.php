@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Bedankt · Cader</title>
-    <link rel="stylesheet" href="<?= base_url('css/cader.css') ?>?v=1">
+    <link rel="stylesheet" href="<?= base_url('css/cader.css') ?>?v=2">
 </head>
 <body>
 <div class="invul">

@@ -1,6 +1,7 @@
 <?php
 $kader = (array) $a['kader'];
 $scope = (array) $a['scope'];
+$features = (array) $a['features'];
 $keuzeTekst = array_column($v['keuzes'], 'tekst', 'id');
 $controleTekst = array_column($v['controle']['keuzes'], 'tekst', 'id');
 ?>
@@ -27,7 +28,7 @@ $controleTekst = array_column($v['controle']['keuzes'], 'tekst', 'id');
     <?php if ($a['controle']['toelichting'] ?? null): ?><p><?= nl2br(esc($a['controle']['toelichting'])) ?></p><?php endif ?>
 </div>
 
-<?php if ($kader !== [] || $scope !== []): ?>
+<?php if ($kader !== [] || $features !== [] || $scope !== []): ?>
 <div class="kaart">
     <h2>Over de organisatie</h2>
     <table>
@@ -39,7 +40,12 @@ $controleTekst = array_column($v['controle']['keuzes'], 'tekst', 'id');
 
 <?php foreach ($v['categorieen'] as $cat): ?>
 <div class="kaart">
-    <h2><?= esc($cat['titel']) ?></h2>
+    <?php $f = $features[$cat['id']] ?? null; ?>
+    <h2><?= esc($cat['titel']) ?>
+        <?php if ($f): ?><span class="stip <?= $f ?>" style="vertical-align:middle"><?= esc($keuzeTekst[$f]) ?></span><?php endif ?></h2>
+    <?php if ($features !== [] && $f !== 'nu'): ?>
+    <p class="zacht" style="margin:0"><?= $f ? 'Onderdelen niet gevraagd: het onderwerp staat op ' . esc($keuzeTekst[$f]) . '.' : 'Nog niet gekozen.' ?></p>
+    <?php else: ?>
     <table>
         <?php foreach ($cat['opties'] as $o): $w = $scope[$o['id']] ?? null; ?>
             <tr>
@@ -48,6 +54,7 @@ $controleTekst = array_column($v['controle']['keuzes'], 'tekst', 'id');
             </tr>
         <?php endforeach ?>
     </table>
+    <?php endif ?>
 </div>
 <?php endforeach ?>
 <?php endif ?>

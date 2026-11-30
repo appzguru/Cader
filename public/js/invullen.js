@@ -7,6 +7,7 @@
   const a = {
     controle: C.antwoorden.controle || null,
     kader: Object.assign({}, C.antwoorden.kader),
+    features: Object.assign({}, C.antwoorden.features),
     scope: Object.assign({}, C.antwoorden.scope),
     overig: C.antwoorden.overig || '',
   };
@@ -40,7 +41,8 @@
       h('h1', {}, `Hoi ${C.naam}`),
       h('p', {}, `Fijn dat je meedenkt over: `, h('b', {}, v.titel), '.'),
       v.intro ? h('p', {}, v.intro) : null,
-      h('p', {}, 'Bij elk onderdeel kies je of het ', h('b', {}, 'nu'), ' nodig is, ', h('b', {}, 'later'), ' kan, of ', h('b', {}, 'niet'), ' in deze app hoort. Twijfel je? Kies dan Later.'),
+      h('p', {}, 'Je kiest steeds of iets ', h('b', {}, 'nu'), ' nodig is, ', h('b', {}, 'later'), ' kan, of ', h('b', {}, 'niet'), ' in deze app hoort. Twijfel je? Kies dan Later.'),
+      h('p', {}, 'Eerst kijk je naar de grote onderwerpen. Daarna ga je alleen bij de onderwerpen die je ', h('b', {}, 'nu'), ' nodig vindt, wat dieper in op de onderdelen.'),
       h('p', { class: 'zacht' }, 'Je antwoorden worden steeds vanzelf bewaard. Je kunt stoppen wanneer je wilt en later verder via dezelfde link. Pas als je op Insturen drukt, is het klaar.'),
       h('p', { class: 'privacy' }, `Je antwoorden zijn met jouw naam zichtbaar voor de consultant die deze vragenlijst uitzet. Ze worden alleen gebruikt om te bepalen wat er in de app komt. Jij denkt mee, de beslisser beslist.`),
     ),
@@ -100,24 +102,47 @@
     open: () => v.kader.filter((q) => !a.kader[q.id]).length,
   });
 
+  const nlnKnoppen = (label, huidigFn, kies) => {
+    const knoppen = h('div', { class: 'nln', role: 'group', 'aria-label': label });
+    const teken = () => knoppen.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(huidigFn() === b.dataset.w)));
+    v.keuzes.forEach((k) => knoppen.append(h('button', {
+      type: 'button', 'data-w': k.id,
+      onclick: (e) => { kies(k.id); teken(); e.target.closest('.optie').classList.remove('open-markering'); bewaarStraks(); tekenVoortgang(); tekenNavigatie(); },
+    }, k.tekst)));
+    teken();
+    return knoppen;
+  };
+  const uitlegKeuzes = () => h('div', { class: 'uitleg-keuzes' }, v.keuzes.map((k) => h('div', { class: k.id }, h('b', {}, k.tekst), k.uitleg || '')));
+
+  // De trechter: eerst per onderwerp (categorie) Nu / Later / Niet.
+  stappen.push({
+    id: 'features',
+    titel: 'Wat moet de app kunnen?',
+    alleenAlsDoor: true,
+    bouw: () => h('section', {},
+      h('h1', {}, 'Wat moet de app kunnen?'),
+      h('p', { class: 'zacht' }, 'Kies per onderwerp. Bij de onderwerpen die je op Nu zet, kijk je daarna naar de onderdelen.'),
+      uitlegKeuzes(),
+      v.categorieen.map((cat) => h('div', { class: 'optie feature', 'data-feature': cat.id },
+        h('p', {}, h('b', {}, cat.titel), cat.uitleg ? h('span', { class: 'zacht' }, ' — ' + cat.uitleg) : null),
+        h('details', { class: 'onderdelen' }, h('summary', {}, 'Wat valt hieronder?'),
+          h('ul', {}, cat.opties.map((o) => h('li', {}, o.tekst)))),
+        nlnKnoppen(cat.titel, () => a.features[cat.id], (w) => { a.features[cat.id] = w; })))),
+    open: () => v.categorieen.filter((c) => !a.features[c.id]).length,
+  });
+
   v.categorieen.forEach((cat) => stappen.push({
     id: 'cat-' + cat.id,
     titel: cat.titel,
     alleenAlsDoor: true,
+    alleenAls: () => a.features[cat.id] === 'nu',
     bouw: () => h('section', {},
       h('h1', {}, cat.titel),
       cat.uitleg ? h('p', {}, cat.uitleg) : null,
-      h('div', { class: 'uitleg-keuzes' }, v.keuzes.map((k) => h('div', { class: k.id }, h('b', {}, k.tekst), k.uitleg || ''))),
-      cat.opties.map((o) => {
-        const knoppen = h('div', { class: 'nln', role: 'group', 'aria-label': o.tekst });
-        const teken = () => knoppen.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(a.scope[o.id] === b.dataset.w)));
-        v.keuzes.forEach((k) => knoppen.append(h('button', {
-          type: 'button', 'data-w': k.id,
-          onclick: (e) => { a.scope[o.id] = k.id; teken(); e.target.closest('.optie').classList.remove('open-markering'); bewaarStraks(); tekenVoortgang(); },
-        }, k.tekst)));
-        teken();
-        return h('div', { class: 'optie', 'data-optie': o.id }, h('p', {}, o.tekst), knoppen);
-      })),
+      h('p', { class: 'zacht' }, 'Je vindt dit onderwerp nu nodig. Welke onderdelen horen in de eerste versie?'),
+      uitlegKeuzes(),
+      cat.opties.map((o) => h('div', { class: 'optie', 'data-optie': o.id }, h('p', {}, o.tekst),
+        nlnKnoppen(o.tekst, () => a.scope[o.id], (w) => { a.scope[o.id] = w; })))),
     open: () => cat.opties.filter((o) => !a.scope[o.id]).length,
   }));
 
@@ -151,7 +176,7 @@
     open: () => 0,
   });
 
-  const zichtbaar = (s) => !(s.alleenAlsDoor && stopt());
+  const zichtbaar = (s) => !(s.alleenAlsDoor && stopt()) && (!s.alleenAls || s.alleenAls());
 
   // ---------- Navigatie ----------
   let huidig = 0;
@@ -174,7 +199,10 @@
   }
 
   function markeer() {
-    stappenEl.querySelectorAll('.optie').forEach((el) => { if (!a.scope[el.dataset.optie]) el.classList.add('open-markering'); });
+    stappenEl.querySelectorAll('.optie').forEach((el) => {
+      const gekozen = el.dataset.feature ? a.features[el.dataset.feature] : a.scope[el.dataset.optie];
+      if (!gekozen) el.classList.add('open-markering');
+    });
   }
 
   function tekenNavigatie() {
@@ -213,7 +241,7 @@
     if (pos === lijst.length - 1) return insturen();
     // Op een categoriepagina met open opties: eerst markeren, tweede klik gaat toch door.
     const s = stappen[huidig];
-    if (s.id.startsWith('cat-') && s.open() > 0 && !stappenEl.querySelector('.open-markering')) {
+    if ((s.id.startsWith('cat-') || s.id === 'features') && s.open() > 0 && !stappenEl.querySelector('.open-markering')) {
       markeer();
       zetStatus(`Nog ${s.open()} open op deze pagina. Klik nogmaals op Volgende om toch door te gaan.`);
       stappenEl.querySelector('.open-markering').scrollIntoView({ behavior: 'smooth', block: 'center' });

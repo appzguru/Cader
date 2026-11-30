@@ -11,7 +11,8 @@ Taal: alles Nederlands, ook code-namen (projecten, vragenlijsten, uitnodigingen)
 2. **+ Nieuw project** → `vragenlijst.json` uploaden of plakken (wordt gevalideerd). Project én vragenlijst worden
    in één keer aangemaakt; naam/omschrijving komen uit het `project`-blok (of `titel`/`zin`).
 3. Namen invullen → per naam een unieke link `/<24 tekens>`. Na de eerste uitnodiging staat de vragenlijst op slot.
-4. Respondent opent link (geen account), vult in; alles wordt automatisch bewaard. Insturen = formulier dicht.
+4. Respondent opent link (geen account), vult in via een trechter: eerst per onderwerp (categorie) Nu/Later/Niet,
+   daarna alleen de onderwerpen op Nu per optie. Alles wordt automatisch bewaard. Insturen = formulier dicht.
    Admin kan heropenen.
 5. Antwoorden ophalen met de vragenlijst-id uit de JSON (uniek in heel Cader):
    `ssh cader "cd domains/minisaas.nl/public_html/cader && php spark cader:export <vragenlijst-id> --no-header"`.

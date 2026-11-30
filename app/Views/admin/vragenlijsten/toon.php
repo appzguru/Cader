@@ -6,6 +6,7 @@ $labels    = ['open' => 'Nog niet geopend', 'bezig' => 'Bezig', 'ingestuurd' => 
 $afgehaakt = static fn (array $a): bool => Vragenlijst::gevolg($v, $a['controle']['keuze'] ?? null) === 'stop_met_toelichting';
 // Alleen wie iets heeft ingevuld, komt in het overzicht.
 $actief = array_filter($uitnodigingen, static fn ($u) => $u['status'] !== 'open');
+$letter = ['nu' => 'N', 'later' => 'L', 'niet' => 'X'];
 $controleTekst = [];
 foreach ($v['controle']['keuzes'] as $k) {
     $controleTekst[$k['id']] = $k['tekst'];
@@ -130,20 +131,32 @@ foreach ($v['controle']['keuzes'] as $k) {
 
 <div class="kaart">
     <h2>Nu, Later of Niet</h2>
-    <p class="zacht">Per optie wat iedereen koos. Rechts de telling: <span class="stip nu">N</span> nu, <span class="stip later">L</span> later, <span class="stip niet">X</span> niet.</p>
+    <p class="zacht">Vetgedrukt per onderwerp de eerste ronde, daaronder de onderdelen. Wie een onderwerp op Later of Niet zette, kreeg de onderdelen niet te zien: die keuze staat er vaag bij en telt mee. Rechts de telling: <span class="stip nu">N</span> nu, <span class="stip later">L</span> later, <span class="stip niet">X</span> niet.</p>
     <div class="tabel-scroll"><table class="matrix">
         <thead><tr><th>Optie</th><?php foreach ($actief as $u): ?><th class="resp"><?= esc($u['naam']) ?></th><?php endforeach ?><th>Telling</th></tr></thead>
         <tbody>
         <?php foreach ($v['categorieen'] as $cat): ?>
-            <tr class="cat"><td colspan="<?= count($actief) + 2 ?>"><?= esc($cat['titel']) ?></td></tr>
+            <?php $tel = ['nu' => 0, 'later' => 0, 'niet' => 0]; ?>
+            <tr class="cat">
+                <td><?= esc($cat['titel']) ?></td>
+                <?php foreach ($actief as $u):
+                    $w = ((array) $antwoorden[$u['id']]['features'])[$cat['id']] ?? null;
+                    if ($w) { $tel[$w]++; } ?>
+                    <td class="cel"><?= $w ? '<span class="stip ' . $w . '">' . $letter[$w] . '</span>' : '' ?></td>
+                <?php endforeach ?>
+                <td class="telling"><span class="stip nu"><?= $tel['nu'] ?></span> <span class="stip later"><?= $tel['later'] ?></span> <span class="stip niet"><?= $tel['niet'] ?></span></td>
+            </tr>
             <?php foreach ($cat['opties'] as $o):
                 $tel = ['nu' => 0, 'later' => 0, 'niet' => 0]; ?>
                 <tr>
                     <td><?= esc($o['tekst']) ?></td>
                     <?php foreach ($actief as $u):
-                        $w = ((array) $antwoorden[$u['id']]['scope'])[$o['id']] ?? null;
+                        $w   = ((array) $antwoorden[$u['id']]['scope'])[$o['id']] ?? null;
+                        $f   = ((array) $antwoorden[$u['id']]['features'])[$cat['id']] ?? null;
+                        $afg = $w === null && $f !== null && $f !== 'nu';
+                        $w ??= $afg ? $f : null;
                         if ($w) { $tel[$w]++; } ?>
-                        <td class="cel"><?= $w ? '<span class="stip ' . $w . '">' . ['nu' => 'N', 'later' => 'L', 'niet' => 'X'][$w] . '</span>' : '<span class="stip leeg">·</span>' ?></td>
+                        <td class="cel"><?= $w ? '<span class="stip ' . $w . ($afg ? ' afgeleid' : '') . '"' . ($afg ? ' title="Via het onderwerp"' : '') . '>' . $letter[$w] . '</span>' : '<span class="stip leeg">·</span>' ?></td>
                     <?php endforeach ?>
                     <td class="telling"><span class="stip nu"><?= $tel['nu'] ?></span> <span class="stip later"><?= $tel['later'] ?></span> <span class="stip niet"><?= $tel['niet'] ?></span></td>
                 </tr>

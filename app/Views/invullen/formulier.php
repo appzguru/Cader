@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <title><?= esc($v['titel']) ?> · Cader</title>
-    <link rel="stylesheet" href="<?= base_url('css/cader.css') ?>?v=1">
+    <link rel="stylesheet" href="<?= base_url('css/cader.css') ?>?v=2">
 </head>
 <body>
 <?php if ($voorbeeld): ?><div class="voorbeeld-balk">Voorbeeld — zo ziet de respondent het. Er wordt niets opgeslagen.</div><?php endif ?>
@@ -37,6 +37,6 @@ window.CADER = <?= json_encode([
     'csrf'       => ['header' => config('Security')->headerName, 'hash' => csrf_hash()],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 </script>
-<script src="<?= base_url('js/invullen.js') ?>?v=1"></script>
+<script src="<?= base_url('js/invullen.js') ?>?v=2"></script>
 </body>
 </html>

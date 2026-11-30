@@ -89,7 +89,13 @@ Minstens 2 opties per vraag. De respondent kiest er precies één.
   "opties": [ { "id": "o-ruilen-onderling", "tekst": "Medewerkers ruilen onderling diensten via de app" }, ... ] }
 ```
 
-Elke categorie is één pagina. Per optie kiest de respondent `nu`, `later` of `niet`.
+Elke categorie is een **feature**. Cader vraagt in een trechter:
+1. **Eerste ronde:** op één pagina kiest de respondent per categorie `nu`, `later` of `niet`
+   (titel, de optionele `uitleg`, en uitklapbaar welke opties eronder vallen).
+2. **Verdieping:** alleen voor de categorieën op `nu` volgt een pagina waarop de respondent per optie
+   `nu`, `later` of `niet` kiest. Categorieën op `later`/`niet` worden niet verder uitgevraagd.
+
+De skill hoeft hier niets voor te doen: dezelfde `categorieen` met opties werken voor beide rondes.
 
 ### 1.5 `slot`
 
@@ -110,6 +116,7 @@ Eén object per respondent:
   "ingevuld": "2026-11-29T14:03:11+01:00",
   "controle": { "keuze": "bijna", "toelichting": "Het gaat ook om de nachtdiensten." },
   "kader": { "k-medewerkers": "k-medewerkers-2" },
+  "features": { "c-ruilen": "nu", "c-verlof": "later" },
   "scope": { "o-ruilen-onderling": "nu", "o-ruilen-goedkeuring": "later" },
   "overig": "Vrije tekst bij 'Mis je iets?'"
 }
@@ -119,7 +126,12 @@ Eén object per respondent:
 - `ingevuld`: tijdstip van insturen (ISO 8601), of `null` als nog niet ingestuurd.
 - `controle`: `null` als nog niet beantwoord. `toelichting` is `null` bij `ja`.
 - Bij een controle-gevolg `stop_met_toelichting` zijn `kader` en `scope` leeg.
-- `kader`/`scope` bevatten alleen beantwoorde vragen. Bij `ingestuurd` met `door*`-gevolg zijn alle vragen beantwoord.
+- `features`: keuze per categorie-id (eerste ronde van de trechter).
+- `scope`: keuzes per optie, **alleen voor categorieën met feature `nu`**. Voor een optie in een categorie op
+  `later`/`niet` geldt de keuze van de feature ("afgeleid"). Antwoorden van vóór de trechter hebben geen
+  `features` (leeg object); dan staan alle opties in `scope`.
+- `kader`/`features`/`scope` bevatten alleen beantwoorde vragen. Bij `ingestuurd` met `door*`-gevolg zijn alle
+  kadervragen en features beantwoord, en alle opties van de features op `nu`.
 
 ## 3. Export per project — schema `scope-export/1`
 
